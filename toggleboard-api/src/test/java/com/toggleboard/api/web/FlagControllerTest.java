@@ -104,6 +104,24 @@ class FlagControllerTest {
     }
 
     @Test
+    void rejectsFractionalVariantWeightsInsteadOfSilentlyTruncatingThem() throws Exception {
+        String flagBody = "{"
+                + "\"key\":\"frac-weight\",\"name\":\"Frac\",\"description\":\"desc\","
+                + "\"type\":\"MULTIVARIATE\",\"enabled\":true,\"rolloutPercentage\":0,"
+                + "\"variants\":["
+                + "{\"key\":\"a\",\"value\":\"a\",\"weight\":50.9},"
+                + "{\"key\":\"b\",\"value\":\"b\",\"weight\":50.1}"
+                + "],\"defaultVariantKey\":\"a\"}";
+
+        mockMvc.perform(post("/api/v1/environments/" + environmentKey + "/flags")
+                        .contentType("application/json").content(flagBody).header("X-Role", "admin"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/environments/" + environmentKey + "/flags/frac-weight"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void createsAFlagWithTargetingRulesAndSegmentKeys() throws Exception {
         String segmentBody = objectMapper.writeValueAsString(Map.of(
                 "key", "beta-users", "name", "Beta Users", "description", "desc",
