@@ -1,6 +1,9 @@
 spring:
   application:
     name: toggleboard-api
+  jackson:
+    deserialization:
+      accept-float-as-int: false
 
 server:
   port: 8080
