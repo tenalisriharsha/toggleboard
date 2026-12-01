@@ -135,8 +135,14 @@ public class FlagService {
             throw new InvalidFlagException(targetingProblem);
         }
         for (TargetingRule rule : targetingRules) {
-            if (rule.overrideVariantKey() != null && type != FlagType.MULTIVARIATE) {
-                throw new InvalidFlagException("overrideVariantKey is only valid on multivariate flags");
+            if (rule.overrideVariantKey() != null) {
+                if (type != FlagType.MULTIVARIATE) {
+                    throw new InvalidFlagException("overrideVariantKey is only valid on multivariate flags");
+                }
+                boolean matchesVariant = variants.stream().anyMatch(v -> v.key().equals(rule.overrideVariantKey()));
+                if (!matchesVariant) {
+                    throw new InvalidFlagException("overrideVariantKey must match one of the variant keys");
+                }
             }
         }
         for (String segmentKey : segmentKeys) {
