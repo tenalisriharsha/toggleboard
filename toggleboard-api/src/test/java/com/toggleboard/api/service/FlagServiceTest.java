@@ -114,6 +114,28 @@ class FlagServiceTest {
     }
 
     @Test
+    void rejectsMultivariateFlagWithOverrideVariantKeyNotMatchingAnyVariant() {
+        List<Variant> variants = List.of(new Variant("a", "A", 50), new Variant("b", "B", 50));
+        TargetingRule rule = new TargetingRule("country", TargetingOperator.EQUALS, List.of("US"), "ghost-variant");
+
+        assertThatThrownBy(() -> flagService.create("production", "experiment", "Experiment", "desc",
+                FlagType.MULTIVARIATE, true, 0, variants, "a", List.of(rule), List.of(), "alice"))
+                .isInstanceOf(InvalidFlagException.class);
+    }
+
+    @Test
+    void rejectsUpdateWithOverrideVariantKeyNotMatchingAnyVariant() {
+        List<Variant> variants = List.of(new Variant("a", "A", 50), new Variant("b", "B", 50));
+        flagService.create("production", "experiment", "Experiment", "desc",
+                FlagType.MULTIVARIATE, true, 0, variants, "a", List.of(), List.of(), "alice");
+        TargetingRule rule = new TargetingRule("country", TargetingOperator.EQUALS, List.of("US"), "ghost-variant");
+
+        assertThatThrownBy(() -> flagService.update("production", "experiment", "Experiment", "desc", true, 0,
+                variants, "a", List.of(rule), List.of(), "alice"))
+                .isInstanceOf(InvalidFlagException.class);
+    }
+
+    @Test
     void rejectsAReferenceToAnUnknownSegment() {
         assertThatThrownBy(() -> flagService.create("production", "flag", "Flag", "desc", FlagType.BOOLEAN,
                 true, 0, List.of(), null, List.of(), List.of("no-such-segment"), "alice"))
