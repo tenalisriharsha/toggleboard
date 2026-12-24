@@ -12,6 +12,8 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -60,7 +62,9 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         }
 
         Optional<Environment> environment = environmentRepository.findByKey(environmentKey);
-        if (environment.isEmpty() || !environment.get().apiKey().equals(apiKey)) {
+        if (environment.isEmpty() || !MessageDigest.isEqual(
+                environment.get().apiKey().getBytes(StandardCharsets.UTF_8),
+                apiKey.getBytes(StandardCharsets.UTF_8))) {
             reject(response, HttpServletResponse.SC_FORBIDDEN, "API key does not match environment '" + environmentKey + "'");
             return;
         }
