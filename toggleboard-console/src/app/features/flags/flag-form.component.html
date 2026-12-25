@@ -48,22 +48,26 @@
         </div>
       </div>
 
-      @if (form.type === 'BOOLEAN') {
-        <div class="section">
-          <label>Rollout percentage</label>
-          <div class="rollout-row">
-            <input
-              type="range"
-              min="0"
-              max="100"
-              [value]="form.rolloutPercentage"
-              (input)="form.rolloutPercentage = +$any($event.target).value"
-            />
-            <span class="rollout-value mono">{{ form.rolloutPercentage }}%</span>
-          </div>
-          <p class="hint">Of subjects not already matched by a targeting rule or segment, this percentage resolve to true.</p>
+      <div class="section">
+        <label>Rollout percentage</label>
+        <div class="rollout-row">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            [value]="form.rolloutPercentage"
+            (input)="form.rolloutPercentage = +$any($event.target).value"
+          />
+          <span class="rollout-value mono">{{ form.rolloutPercentage }}%</span>
         </div>
-      } @else {
+        @if (form.type === 'BOOLEAN') {
+          <p class="hint">Of subjects not already matched by a targeting rule or segment, this percentage resolve to true.</p>
+        } @else {
+          <p class="hint">Of subjects not already matched by a targeting rule or segment, this percentage resolve to a variant; the rest receive the default variant.</p>
+        }
+      </div>
+
+      @if (form.type === 'MULTIVARIATE') {
         <div class="section">
           <div class="section-header">
             <label>Variants</label>

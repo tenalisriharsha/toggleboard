@@ -180,7 +180,7 @@ export class FlagFormComponent implements OnInit {
       name: this.form.name.trim(),
       description: this.form.description.trim() || null,
       enabled: this.form.enabled,
-      rolloutPercentage: this.form.type === 'MULTIVARIATE' ? 100 : this.form.rolloutPercentage,
+      rolloutPercentage: this.form.rolloutPercentage,
       variants: this.form.type === 'MULTIVARIATE' ? this.form.variants : [],
       defaultVariantKey: this.form.type === 'MULTIVARIATE' ? this.form.defaultVariantKey : null,
       targetingRules: this.form.targetingRules,

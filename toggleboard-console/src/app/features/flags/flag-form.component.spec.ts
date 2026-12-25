@@ -97,6 +97,42 @@ describe('FlagFormComponent', () => {
     httpMock.expectNone(`${BASE}/environments/prod/flags`);
   });
 
+  it('keeps an existing multivariate flag rolloutPercentage unchanged when saving without edits', () => {
+    const { fixture, component, httpMock } = createComponent('partial-mv');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${BASE}/environments/prod/segments`).flush([]);
+    httpMock.expectOne(`${BASE}/environments/prod/flags/partial-mv`).flush({
+      id: '1',
+      key: 'partial-mv',
+      environmentKey: 'prod',
+      name: 'Partial MV',
+      description: null,
+      type: 'MULTIVARIATE',
+      enabled: true,
+      rolloutPercentage: 40,
+      variants: [
+        { key: 'a', value: 'a', weight: 50 },
+        { key: 'b', value: 'b', weight: 50 },
+      ],
+      defaultVariantKey: 'a',
+      targetingRules: [],
+      segmentKeys: [],
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    });
+
+    expect(component.form.rolloutPercentage).toBe(40);
+
+    component.save();
+
+    const req = httpMock.expectOne(`${BASE}/environments/prod/flags/partial-mv`);
+    expect(req.request.body.rolloutPercentage).toBe(40);
+    req.flush({ key: 'partial-mv', ...req.request.body, id: '1', environmentKey: 'prod', createdAt: 'x', updatedAt: 'x' });
+
+    expect(component.saving).toBe(false);
+  });
+
   it('submits a well-formed multivariate flag and reports success', () => {
     const { fixture, component, httpMock } = createComponent(null);
     fixture.detectChanges();
