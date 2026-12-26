@@ -121,6 +121,10 @@ public class FlagService {
             if (variants == null || variants.isEmpty()) {
                 throw new InvalidFlagException("Multivariate flags require at least one variant");
             }
+            long distinctKeyCount = variants.stream().map(Variant::key).distinct().count();
+            if (distinctKeyCount != variants.size()) {
+                throw new InvalidFlagException("Variant keys must be unique, found duplicate variant key");
+            }
             int totalWeight = variants.stream().mapToInt(Variant::weight).sum();
             if (totalWeight != 100) {
                 throw new InvalidFlagException("Variant weights must sum to 100, got " + totalWeight);
