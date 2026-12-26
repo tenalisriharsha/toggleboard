@@ -105,6 +105,29 @@ class FlagServiceTest {
     }
 
     @Test
+    void rejectsMultivariateFlagWithDuplicateVariantKeys() {
+        List<Variant> variants = List.of(new Variant("a", "A", 50), new Variant("a", "A2", 50));
+
+        assertThatThrownBy(() -> flagService.create("production", "dup-variant-flag", "Dup Variant", "desc",
+                FlagType.MULTIVARIATE, true, 100, variants, "a", List.of(), List.of(), "alice"))
+                .isInstanceOf(InvalidFlagException.class)
+                .hasMessageContaining("duplicate");
+    }
+
+    @Test
+    void rejectsUpdateToMultivariateFlagWithDuplicateVariantKeys() {
+        List<Variant> initialVariants = List.of(new Variant("a", "A", 50), new Variant("b", "B", 50));
+        flagService.create("production", "experiment", "Experiment", "desc",
+                FlagType.MULTIVARIATE, true, 0, initialVariants, "a", List.of(), List.of(), "alice");
+        List<Variant> duplicateVariants = List.of(new Variant("a", "A", 50), new Variant("a", "A2", 50));
+
+        assertThatThrownBy(() -> flagService.update("production", "experiment", "Experiment", "desc", true, 0,
+                duplicateVariants, "a", List.of(), List.of(), "alice"))
+                .isInstanceOf(InvalidFlagException.class)
+                .hasMessageContaining("duplicate");
+    }
+
+    @Test
     void rejectsOverrideVariantKeyOnABooleanFlag() {
         TargetingRule rule = new TargetingRule("country", TargetingOperator.EQUALS, List.of("US"), "on");
 
