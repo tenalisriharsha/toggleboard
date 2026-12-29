@@ -18,6 +18,8 @@ jobs:
           cache: maven
       - name: Build and test API and client SDK
         run: mvn -B verify
+      - name: Build container image
+        run: docker build -t toggleboard-api .
 
   console:
     name: console (Angular)

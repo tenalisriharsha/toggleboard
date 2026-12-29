@@ -49,8 +49,9 @@ run in that file can get past that validation without ever calling real AWS.
 
 ## Deploying for real (not done in this sprint)
 
-1. Push a built `toggleboard-api` image somewhere `container_image` can
-   reference (e.g. ECR) and set that variable.
+1. Build the `toggleboard-api` image from the repository root
+   (`docker build -t toggleboard-api .`), push it somewhere `container_image`
+   can reference (e.g. ECR), and set that variable.
 2. `terraform apply` against a real account with real credentials.
 3. `ng build` the console and sync `dist/toggleboard-console/browser/` to the
    bucket named in the `console_bucket_name` output, then invalidate the
