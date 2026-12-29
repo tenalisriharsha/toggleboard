@@ -258,6 +258,12 @@ terraform test
 See [terraform/README.md](terraform/README.md) for the full file-by-file breakdown
 and what each test asserts.
 
+The `toggleboard-api` image `ecs.tf` deploys is built from the repository root:
+
+```bash
+docker build -t toggleboard-api .
+```
+
 ## Testing
 
 ```bash
@@ -266,8 +272,8 @@ cd toggleboard-console && npm test -- --watch=false --browsers=ChromeHeadless
 cd terraform && terraform test              # infrastructure, against mock_provider
 ```
 
-167 tests in `toggleboard-api` + 6 in `toggleboard-client-sdk` + 39 in
-`toggleboard-console` (212 total), plus 8 Terraform test assertions:
+170 tests in `toggleboard-api` + 6 in `toggleboard-client-sdk` + 39 in
+`toggleboard-console` (215 total), plus 8 Terraform test assertions:
 
 - **`toggleboard-api`**: stable-hash rollout determinism and distribution, flag
   evaluation (kill switch, targeting rules, segment matching, boolean rollout,
