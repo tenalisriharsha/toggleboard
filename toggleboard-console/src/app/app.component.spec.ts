@@ -44,4 +44,27 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.no-env')?.textContent).toContain('No environments');
   });
+
+  it('grows the header to fit wrapped context controls instead of covering the page content', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const wrapper = document.createElement('div');
+    wrapper.style.width = '637px';
+    wrapper.appendChild(fixture.nativeElement);
+    document.body.appendChild(wrapper);
+
+    try {
+      fixture.detectChanges();
+      const req = httpMock.expectOne(`${environment.apiBaseUrl}/api/v1/environments`);
+      req.flush([{ key: 'prod', name: 'Production', apiKey: 'abc', createdAt: new Date().toISOString() }]);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const controls = compiled.querySelector('.context-controls')!.getBoundingClientRect();
+      const content = compiled.querySelector('.content')!.getBoundingClientRect();
+
+      expect(controls.bottom).toBeLessThanOrEqual(content.top + 0.5);
+    } finally {
+      wrapper.remove();
+    }
+  });
 });
