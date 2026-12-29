@@ -66,6 +66,24 @@ describe('FlagsListComponent', () => {
     expect(component.flags.length).toBe(1);
   });
 
+  it('keeps the flags table from overflowing the page on a narrow viewport', () => {
+    const wrapper = document.createElement('div');
+    wrapper.style.width = '637px';
+    wrapper.appendChild(fixture.nativeElement);
+    document.body.appendChild(wrapper);
+
+    try {
+      context.setEnvironments([{ key: 'prod', name: 'Production', apiKey: 'k', createdAt: '2026-01-01T00:00:00Z' }]);
+      fixture.detectChanges();
+      httpMock.expectOne(`${BASE}/environments/prod/flags`).flush([flag()]);
+      fixture.detectChanges();
+
+      expect(wrapper.scrollWidth).toBeLessThanOrEqual(wrapper.clientWidth + 0.5);
+    } finally {
+      wrapper.remove();
+    }
+  });
+
   it('flips the kill switch and keeps the rest of the flag unchanged', () => {
     context.setEnvironments([{ key: 'prod', name: 'Production', apiKey: 'k', createdAt: '2026-01-01T00:00:00Z' }]);
     fixture.detectChanges();
