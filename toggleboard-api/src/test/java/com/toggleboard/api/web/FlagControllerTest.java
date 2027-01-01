@@ -191,6 +191,38 @@ class FlagControllerTest {
     }
 
     @Test
+    void updatingAFlagWithoutRolloutPercentageIsRejectedInsteadOfResettingItToZero() throws Exception {
+        createBooleanFlag("partial-rollout", true, 40);
+
+        String updateBody = objectMapper.writeValueAsString(Map.of(
+                "name", "Partial Rollout renamed", "enabled", true));
+
+        mockMvc.perform(put("/api/v1/environments/" + environmentKey + "/flags/partial-rollout")
+                        .contentType("application/json").content(updateBody).header("X-Role", "admin"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/environments/" + environmentKey + "/flags/partial-rollout"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rolloutPercentage").value(40));
+    }
+
+    @Test
+    void updatingAFlagWithoutEnabledIsRejectedInsteadOfTurningItOff() throws Exception {
+        createBooleanFlag("partial-enabled", true, 40);
+
+        String updateBody = objectMapper.writeValueAsString(Map.of(
+                "name", "Partial Enabled renamed", "rolloutPercentage", 40));
+
+        mockMvc.perform(put("/api/v1/environments/" + environmentKey + "/flags/partial-enabled")
+                        .contentType("application/json").content(updateBody).header("X-Role", "admin"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/environments/" + environmentKey + "/flags/partial-enabled"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(true));
+    }
+
+    @Test
     void deletesAFlag() throws Exception {
         createBooleanFlag("delete-me", true, 10);
 

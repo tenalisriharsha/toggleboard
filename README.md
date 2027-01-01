@@ -272,8 +272,8 @@ cd toggleboard-console && npm test -- --watch=false --browsers=ChromeHeadless
 cd terraform && terraform test              # infrastructure, against mock_provider
 ```
 
-170 tests in `toggleboard-api` + 6 in `toggleboard-client-sdk` + 41 in
-`toggleboard-console` (217 total), plus 8 Terraform test assertions:
+172 tests in `toggleboard-api` + 6 in `toggleboard-client-sdk` + 41 in
+`toggleboard-console` (219 total), plus 8 Terraform test assertions:
 
 - **`toggleboard-api`**: stable-hash rollout determinism and distribution, flag
   evaluation (kill switch, targeting rules, segment matching, boolean rollout,
